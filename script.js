@@ -4,9 +4,9 @@
 
 const SUPABASE_URL = 'https://gikxxhbtfpqrmxlzjdzn.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_YMXvkZwr_7ZG_XPo6zVR1A_0QMWxa0t';
-let supabase = null;
+let supabaseClient = null;
 try {
-  supabase = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+  supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 } catch(e) { console.error('Supabase init failed', e); }
 
 const initApp = () => {
@@ -168,8 +168,8 @@ console.log('INIT APP FIRED');
       }
 
       try {
-        if (supabase) {
-          const { error } = await supabase.from('reservations').insert([
+        if (supabaseClient) {
+          const { error } = await supabaseClient.from('reservations').insert([
             { name, phone, date, time, guests, occasion, requests }
           ]);
           if (error) throw error;
@@ -203,8 +203,8 @@ console.log('INIT APP FIRED');
       }
 
       try {
-        if (supabase) {
-          const { error } = await supabase.from('newsletter_subscribers').insert([{ email }]);
+        if (supabaseClient) {
+          const { error } = await supabaseClient.from('newsletter_subscribers').insert([{ email }]);
           if (error) throw error;
         }
         showToast('✓ You\'re subscribed! Welcome to Urban Spice Kitchen.');
