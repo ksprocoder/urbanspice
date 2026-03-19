@@ -2,6 +2,10 @@
    URBAN SPICE KITCHEN — PREMIUM SCRIPT
    ═══════════════════════════════════════════════════ */
 
+const SUPABASE_URL = 'https://gikxxhbtfpqrmxlzjdzn.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_YMXvkZwr_7ZG_XPo6zVR1A_0QMWxa0t';
+const supabase = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
 document.addEventListener('DOMContentLoaded', () => {
 
   /* ─── ELEMENTS ──────────────────────────────────── */
@@ -124,13 +128,15 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ─── RESERVATION FORM ──────────────────────────── */
   const resForm = document.getElementById('reservationForm');
   if (resForm) {
-    resForm.addEventListener('submit', e => {
+    resForm.addEventListener('submit', async e => {
       e.preventDefault();
       const name   = resForm.resName?.value.trim();
       const phone  = resForm.phone?.value.trim();
       const date   = resForm.date?.value;
       const time   = resForm.time?.value;
       const guests = resForm.guests?.value;
+      const occasion = resForm.occasion?.value || '';
+      const requests = resForm.requests?.value || '';
 
       if (!name || !phone || !date || !time || !guests) {
         showToast('Please fill in all required fields.', true);
@@ -156,28 +162,52 @@ document.addEventListener('DOMContentLoaded', () => {
         document.head.appendChild(s);
       }
 
-      setTimeout(() => {
+      try {
+        if (supabase) {
+          const { error } = await supabase.from('reservations').insert([
+            { name, phone, date, time, guests, occasion, requests }
+          ]);
+          if (error) throw error;
+        } else {
+          await new Promise(r => setTimeout(r, 1600)); // Fallback
+        }
+
         submitBtn.disabled = false;
         submitBtn.innerHTML = origLabel;
         resForm.reset();
         dateInput && (dateInput.value = '');
         showToast(`🎉 Table reserved for ${name}! Confirmation sent to your phone.`);
-      }, 1600);
+      } catch (err) {
+        console.error('Supabase Error:', err);
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = origLabel;
+        showToast('Sorry, there was an error processing your reservation.', true);
+      }
     });
   }
 
   /* ─── NEWSLETTER FORM ───────────────────────────── */
   const nlForm = document.getElementById('newsletterForm');
   if (nlForm) {
-    nlForm.addEventListener('submit', e => {
+    nlForm.addEventListener('submit', async e => {
       e.preventDefault();
       const email = document.getElementById('nlEmail')?.value.trim();
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         showToast('Please enter a valid email address.', true);
         return;
       }
-      showToast('✓ You\'re subscribed! Welcome to Urban Spice Kitchen.');
-      nlForm.reset();
+
+      try {
+        if (supabase) {
+          const { error } = await supabase.from('newsletter_subscribers').insert([{ email }]);
+          if (error) throw error;
+        }
+        showToast('✓ You\'re subscribed! Welcome to Urban Spice Kitchen.');
+        nlForm.reset();
+      } catch (err) {
+        console.error('Supabase Error:', err);
+        showToast('Sorry, could not subscribe right now. Please try again.', true);
+      }
     });
   }
 
