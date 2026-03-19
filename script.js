@@ -4,9 +4,12 @@
 
 const SUPABASE_URL = 'https://gikxxhbtfpqrmxlzjdzn.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_YMXvkZwr_7ZG_XPo6zVR1A_0QMWxa0t';
-const supabase = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+let supabase = null;
+try {
+  supabase = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+} catch(e) { console.error('Supabase init failed', e); }
 
-document.addEventListener('DOMContentLoaded', () => {
+const initApp = () => {
 
   /* ─── ELEMENTS ──────────────────────────────────── */
   const header      = document.getElementById('siteHeader');
@@ -346,4 +349,10 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ─── INITIAL SCROLL CHECK ──────────────────────── */
   onScroll();
 
-});
+};
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initApp);
+} else {
+  initApp();
+}
