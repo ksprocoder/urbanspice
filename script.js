@@ -10,7 +10,7 @@ try {
 } catch(e) { console.error('Supabase init failed', e); }
 
 const initApp = () => {
-
+console.log('INIT APP FIRED');
   /* ─── ELEMENTS ──────────────────────────────────── */
   const header      = document.getElementById('siteHeader');
   const hamburger   = document.getElementById('hamburger');
@@ -76,6 +76,7 @@ const initApp = () => {
   const io = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (!entry.isIntersecting) return;
+      console.log('REVEAL INTERSECTING', entry.target.className);
       const el    = entry.target;
       const delay = parseInt(el.dataset.revealDelay || '0', 10);
       setTimeout(() => el.classList.add('visible'), delay);
@@ -83,6 +84,7 @@ const initApp = () => {
     });
   }, { threshold: 0.1, rootMargin: '0px 0px -56px 0px' });
 
+  console.log('ATTACHING OBSERVER TO', revealEls.length, 'ELEMENTS');
   revealEls.forEach(el => io.observe(el));
 
   /* ─── MENU TABS ─────────────────────────────────── */
@@ -352,7 +354,9 @@ const initApp = () => {
 };
 
 if (document.readyState === 'loading') {
+  console.log('STATE IS LOADING, WAITING FOR DOMContentLoaded');
   document.addEventListener('DOMContentLoaded', initApp);
 } else {
+  console.log('STATE IS ALREADY', document.readyState, 'FIRING DIRECTLY');
   initApp();
 }
