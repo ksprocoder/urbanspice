@@ -1,0 +1,4 @@
+.DS_Store
+fix.patch
+node_modules/
+.vercel/
